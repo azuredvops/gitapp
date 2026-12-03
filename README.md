@@ -1,0 +1,1 @@
+[![Build Status](https://dev.azure.com/APACGTOLAB/azure400devops/_apis/build/status%2Fazuredvops.gitapp?branchName=master)](https://dev.azure.com/APACGTOLAB/azure400devops/_build/latest?definitionId=5&branchName=master)
