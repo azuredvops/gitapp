@@ -3,6 +3,9 @@
 # Add steps that publish symbols, save build artifacts, and more:
 # https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core
 
+
+# ASP.NET Core (.NET Framework)
+
 trigger:
 - master
 
@@ -15,12 +18,24 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
+
+# Step 1: Install NuGet
 - task: NuGetToolInstaller@1
 
+# Step 2: Prepare SonarCloud analysis
+- task: SonarCloudPrepare@4
+  inputs:
+    SonarQube: 'SonarWithAzure'
+    organization: 'azuredvops'
+    scannerMode: 'dotnet'
+    projectKey: 'gitapp'
+
+# Step 3: Restore NuGet packages
 - task: NuGetCommand@2
   inputs:
     restoreSolution: '$(solution)'
 
+# Step 4: Build the solution
 - task: VSBuild@1
   inputs:
     solution: '$(solution)'
@@ -28,14 +43,10 @@ steps:
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
 
-- task: SonarCloudPrepare@4
-  inputs:
-    SonarQube: 'SonarWithAzure'
-    organization: 'azuredvops'
-    scannerMode: 'dotnet'
-    projectKey: 'gitapp'
+# Step 5: Run SonarCloud analysis
 - task: SonarCloudAnalyze@4
 
+# Step 6: Publish Quality Gate results
 - task: SonarCloudPublish@4
   inputs:
     pollingTimeoutSec: '300'
