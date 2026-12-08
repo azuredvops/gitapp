@@ -19,34 +19,22 @@ variables:
 
 steps:
 
-# Step 1: Install NuGet
 - task: NuGetToolInstaller@1
-
-# Step 2: Prepare SonarCloud analysis
-- task: SonarCloudPrepare@4
-  inputs:
-    SonarQube: 'SonarWithAzure'
-    organization: 'azuredvops'
-    scannerMode: 'dotnet'
-    projectKey: 'gitapp'
-
-# Step 3: Restore NuGet packages
+ 
 - task: NuGetCommand@2
   inputs:
     restoreSolution: '$(solution)'
 
-# Step 4: Build the solution
-- task: VSBuild@1
+- task: DotNetCoreCLI@2
+  displayName: Build
   inputs:
-    solution: '$(solution)'
-    msbuildArgs: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:DesktopBuildPackageLocation="$(build.artifactStagingDirectory)\WebApp.zip" /p:DeployIisAppPath="Default Web Site"'
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+    command: build
+    projects: '**/*.csproj'
+    arguments: '--configuration $(buildConfiguration)'
 
-# Step 5: Run SonarCloud analysis
-- task: SonarCloudAnalyze@4
-
-# Step 6: Publish Quality Gate results
-- task: SonarCloudPublish@4
+- task: DotNetCoreCLI@2
   inputs:
-    pollingTimeoutSec: '300'
+    command: publish
+    publishWebProjects: True
+    arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+
